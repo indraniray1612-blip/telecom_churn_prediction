@@ -2,97 +2,58 @@
 
 ## 1. Project Overview
 
-This project analyzes telecom customer data and builds a **Logistic Regression model** to predict whether a customer is likely to leave the company (Churn = Yes) or remain (Churn = No).
+Customer churn is a major challenge for telecom companies. This project analyzes customer behavior and builds a Machine Learning model to predict whether a customer is likely to leave the service.
 
-It follows an end-to-end machine learning workflow, including data integration, Exploratory Data Analysis (EDA), feature engineering, model training, hyperparameter tuning, evaluation, and business interpretation.
+Using **Logistic Regression**, the project identifies high-risk customers, explores factors associated with churn, and provides data-driven recommendations to improve customer retention.
 
-The project also focuses on identifying high-risk customers and estimating potential revenue exposure to support customer-retention strategies.
+## 2. Project Objectives
 
-## 2. Objectives
-
-- Analyze customer churn patterns across different customer segments.
-- Combine multiple customer datasets.
-- Handle missing values and perform data preprocessing.
-- Engineer domain-specific features.
-- Train and optimize a Logistic Regression model.
-- Evaluate performance using classification metrics and ROC/PR curves.
-- Interpret important features using Odds Ratios and confidence intervals.
-- Identify high-risk customers and potential revenue loss.
+- Analyze customer demographics, services, contracts, and payment methods.
+- Identify patterns associated with customer churn.
+- Perform data cleaning, preprocessing, and feature engineering.
+- Build and optimize a Logistic Regression model.
+- Evaluate model performance using classification metrics.
+- Identify high-risk customers and suggest retention strategies.
 
 ## 3. Dataset
 
-The project uses three CSV files containing telecom customer information.
+The project uses four CSV files:
 
 | File | Description |
 |---|---|
-| `churn_data.csv` | Account, billing, contract, and churn information |
-| `customer_data.csv` | Customer demographic information |
-| `internet_data.csv` | Phone, internet, and additional services |
+| `churn_data.csv` | Customer churn information |
+| `customer_data.csv` | Customer demographic and account details |
+| `internet_data.csv` | Internet service-related information |
+| `Telecom_Churn_Data_Dictionary.csv` | Definitions and descriptions of dataset variables |
 
-An additional data dictionary, `Telecom_Churn_Data_Dictionary.csv`, provides descriptions of the dataset variables.
+The three customer datasets are merged using `customerID`, producing a combined dataset of **7,043 customer records**.
 
-The three datasets are merged using `customerID`, resulting in **7,043 unique customer records**.
-
-**Target Variable:** `Churn`
-- `Yes` – Customer discontinued the service.
-- `No` – Customer remained with the company.
-
-Missing `TotalCharges` values belonging to new customers with zero tenure are replaced with `0.0`, preserving all customer records.
-
-## 4. Technologies and Libraries
+## 4. Technologies Used
 
 - Python
-- Jupyter Notebook / Google Colab
 - Pandas and NumPy
 - Matplotlib and Seaborn
 - Scikit-learn
 - Statsmodels
 - Joblib
+- Jupyter Notebook / Google Colab
 
-## 5. Project Structure
+## 5. Project Workflow
 
-```text
-Project/
-│
-├── telecom_churn_prediction.ipynb
-├── README.md
-├── churn_data.csv
-├── customer_data.csv
-├── internet_data.csv
-├── Telecom_Churn_Data_Dictionary.csv
-├── logistic_regression_churn_pipeline.joblib
-└── high_risk_customers.csv
-```
+1. Data loading and merging
+2. Data cleaning and preprocessing
+3. Exploratory Data Analysis (EDA)
+4. Feature engineering
+5. Train-test splitting
+6. Logistic Regression model training
+7. Hyperparameter tuning using GridSearchCV
+8. Model evaluation and threshold optimization
+9. Customer risk segmentation
+10. Business insights and retention recommendations
 
-## 6. Project Workflow
+## 6. Model Performance
 
-1. **Data Loading and Integration:** Load and merge the three datasets using `customerID`.
-2. **Exploratory Data Analysis:** Analyze churn distribution, customer demographics, contracts, billing, and services.
-3. **Data Preprocessing:** Handle missing values, encode categorical features, and scale numerical features.
-4. **Feature Engineering:** Create seven domain-specific features to capture customer behavior and service-related patterns.
-5. **Model Building:** Train Logistic Regression using L1, L2, and ElasticNet regularization.
-6. **Hyperparameter Tuning:** Apply GridSearchCV with 5-fold stratified cross-validation.
-7. **Threshold Optimization:** Use out-of-fold predictions to compare classification thresholds.
-8. **Model Evaluation:** Evaluate ROC-AUC, PR-AUC, precision, recall, F1-score, and Brier score.
-9. **Feature Interpretation:** Analyze Odds Ratios, 95% bootstrap confidence intervals, and VIF.
-10. **Business Analysis:** Perform decile lift analysis and classify customers into revenue-risk tiers.
-
-## 7. Model Performance
-
-The best-performing model uses L1-regularized Logistic Regression.
-
-**Best Model Configuration:**
-
-```python
-LogisticRegression(
-    penalty='l1',
-    C=0.25,
-    solver='liblinear',
-    class_weight=None
-)
-```
-
-### Held-Out Test Results
+The final Logistic Regression model achieved the following results on the test dataset:
 
 | Metric | Score |
 |---|---:|
@@ -100,75 +61,85 @@ LogisticRegression(
 | PR-AUC | 0.6555 |
 | Brier Score | 0.1358 |
 
-### Threshold Comparison
+The optimized classification threshold of **0.36** achieved an F1-score of **0.6289** during out-of-fold threshold evaluation.
 
-| Threshold | Accuracy | Precision | Recall | F1 Score |
-|---|---:|---:|---:|---:|
-| 0.50 | 80.27% | 66.44% | 51.87% | 0.5826 |
-| 0.36 | 78.14% | 57.24% | 69.79% | 0.6289 |
-| 0.24 | 73.10% | 49.59% | 81.28% | 0.6160 |
+## 7. Key Business Insights
 
-The 0.36 threshold provides a better balance between precision and recall for identifying potential churners.
+- Month-to-month contract customers have a higher churn rate than long-term contract customers.
+- Fiber optic customers show comparatively high churn.
+- Electronic check users have a higher churn rate.
+- Customers with shorter tenure are more likely to leave.
+- Fiber optic customers without technical support show particularly high churn.
 
-## 8. Key Business Insights
+## 8. Customer Risk Segmentation
 
-- Overall customer churn rate: **26.54%**.
-- Month-to-month contract customers show a churn rate of **42.7%**.
-- Fiber optic customers show a churn rate of **41.9%**.
-- Electronic check users show a churn rate of **45.3%**.
-- Customers with 0–6 months of tenure show a churn rate of **52.9%**.
-- Fiber optic customers without security or support services show a churn rate of **49.4%**.
+Customers are divided into four risk categories based on predicted churn probability:
 
-### Customer Risk Segmentation
+| Risk Category | Number of Customers |
+|---|---:|
+| Low | 724 |
+| Medium | 265 |
+| High | 221 |
+| Critical | 199 |
 
-| Risk Tier | Subscribers | Actual Churn Rate |
-|---|---:|---:|
-| Low | 724 | 7.0% |
-| Medium | 265 | 30.2% |
-| High | 221 | 45.7% |
-| Critical | 199 | 71.4% |
-
-The High and Critical risk groups contain 420 customers, with approximately **$19,827.81 in expected monthly revenue at risk** in the test dataset.
+The High and Critical categories contain **420 customers**, with an estimated monthly revenue exposure of **$19,827.81**.
 
 ## 9. Business Recommendations
 
-- Prioritize retention campaigns for High and Critical risk customers.
-- Introduce onboarding support and regular check-ins for new subscribers.
-- Encourage longer-term contracts through loyalty benefits and discounts.
-- Promote security and technical support service bundles.
-- Encourage customers to switch to automatic payment methods.
+- Prioritize retention efforts for high-risk and critical-risk customers.
+- Provide technical support and security service offers to fiber optic customers.
+- Introduce onboarding programs for new customers.
+- Encourage customers to choose long-term contracts.
+- Promote automatic payment methods.
 
-## 10. How to Run
+## 10. Project Structure
 
-Install the required libraries:
+```text
+Customer-Churn-Analysis/
+│
+├── churn_data.csv
+├── customer_data.csv
+├── internet_data.csv
+├── Telecom_Churn_Data_Dictionary.csv
+│
+├── telecom_churn_prediction.ipynb
+├── logistic_regression_churn_pipeline.joblib
+├── high_risk_customers.csv
+│
+└── README.md
+```
+
+## 11. How to Run the Project
+
+**Step 1: Clone the repository**
+
+```bash
+git clone <repository-url>
+```
+
+**Step 2: Install the required libraries**
 
 ```bash
 pip install pandas numpy matplotlib seaborn scikit-learn statsmodels joblib jupyter
 ```
 
-1. Download or clone the repository.
-2. Place all three dataset CSV files in the project directory.
-3. Open `telecom_churn_prediction.ipynb` using Jupyter Notebook or Google Colab.
-4. Run all cells sequentially.
+**Step 3: Open Jupyter Notebook**
 
-The notebook also includes a Google Colab upload helper.
+```bash
+jupyter notebook
+```
 
-## 11. Conclusion
+**Step 4:** Open `telecom_churn_prediction.ipynb` and run the cells.
 
-This project demonstrates how Logistic Regression can be used to analyze telecom customer behavior and predict potential churn.
+Make sure all four CSV files are available in the appropriate project directory.
 
-Through feature engineering, cross-validation, regularization tuning, threshold optimization, and statistical interpretation, the project achieves a test ROC-AUC of **0.8459**.
+## 12. Conclusion
 
-The resulting predictions and customer risk segmentation provide actionable insights that can help telecom businesses prioritize retention efforts and investigate potential revenue losses.
+This project demonstrates how Logistic Regression can be used to analyze customer churn and identify subscribers who may be at risk of leaving a telecom service.
 
-## 12. Project Details
+The model provides useful insights into customer behavior and helps businesses prioritize retention efforts using data-driven predictions.
 
-| Detail | Description |
-|---|---|
-| Domain | Data Science / Machine Learning |
-| Language | Python |
-| Algorithm | Logistic Regression |
-| Regularization | L1, L2, ElasticNet |
-| Validation | 5-Fold Stratified Cross-Validation |
-| Hyperparameter Tuning | GridSearchCV |
-| Model Saving | Joblib |
+---
+
+**Project Type:** Supervised Machine Learning – Binary Classification  
+**Algorithm:** Logistic Regression
